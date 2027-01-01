@@ -5,7 +5,7 @@ A clean, offline, multi-box Android banking & investment calculator built with K
 ## Download APK
 Download the latest signed release APK directly:
 
-**[Download Bank-calculator.apk (v1.0.0 — 1.9 MB)](https://github.com/solothegamer007-beep/bank-calculator-android/releases/download/v1.0.0/Bank-calculator.apk)**
+**[Download Bank-calculator.apk (v1.0.0 — 1.9 MB)](https://github.com/solothegamer007-beep/bank-calculator-android/raw/main/releases/Bank-calculator.apk)**
 
 - **Package**: `com.bankcalculator.app`
 - **Min Android**: Android 12 (API 31)
