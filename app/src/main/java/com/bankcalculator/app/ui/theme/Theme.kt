@@ -3,12 +3,16 @@ package com.bankcalculator.app.ui.theme
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.TrendingUp
 import androidx.compose.material.icons.rounded.AccountBalance
+import androidx.compose.material.icons.rounded.AccountBalanceWallet
 import androidx.compose.material.icons.rounded.Calculate
+import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.ChildCare
+import androidx.compose.material.icons.rounded.Eco
 import androidx.compose.material.icons.rounded.Elderly
 import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.material.icons.rounded.Savings
 import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
@@ -172,6 +176,74 @@ enum class CalculatorType(
         darkBg = Color(0xFF08262E),
         darkCardTint = Color(0xFF0D3742),
         darkBorder = Color(0xFF155E75)
+    ),
+    MIS(
+        id = "mis",
+        shortTitle = "MIS",
+        fullTitle = "MIS Calculator",
+        subtitle = "Monthly income payout",
+        badge = "MONTHLY",
+        icon = Icons.Rounded.CalendarMonth,
+        lightPrimary = Color(0xFFE11D48),
+        lightBg = Color(0xFFFFF1F2),
+        lightCardTint = Color(0xFFFFE4E6),
+        lightBorder = Color(0xFFFDA4AF),
+        lightOnBadge = Color(0xFF9F1239),
+        darkPrimary = Color(0xFFFB7185),
+        darkBg = Color(0xFF310B17),
+        darkCardTint = Color(0xFF471022),
+        darkBorder = Color(0xFF9F1239)
+    ),
+    KVP(
+        id = "kvp",
+        shortTitle = "KVP",
+        fullTitle = "KVP Calculator",
+        subtitle = "7.5% • 115 Months (~2x)",
+        badge = "7.5% • 115M",
+        icon = Icons.Rounded.Eco,
+        lightPrimary = Color(0xFF65A30D),
+        lightBg = Color(0xFFF7FEE7),
+        lightCardTint = Color(0xFFECFCCB),
+        lightBorder = Color(0xFFBEF264),
+        lightOnBadge = Color(0xFF3F6212),
+        darkPrimary = Color(0xFFA3E635),
+        darkBg = Color(0xFF1A2906),
+        darkCardTint = Color(0xFF263B09),
+        darkBorder = Color(0xFF4D7C0F)
+    ),
+    APY(
+        id = "apy",
+        shortTitle = "APY",
+        fullTitle = "APY Calculator",
+        subtitle = "Age 18–40 • PFRDA rules",
+        badge = "PENSION",
+        icon = Icons.Rounded.VerifiedUser,
+        lightPrimary = Color(0xFF0284C7),
+        lightBg = Color(0xFFF0F9FF),
+        lightCardTint = Color(0xFFE0F2FE),
+        lightBorder = Color(0xFF7DD3FC),
+        lightOnBadge = Color(0xFF075985),
+        darkPrimary = Color(0xFF38BDF8),
+        darkBg = Color(0xFF082234),
+        darkCardTint = Color(0xFF0C324C),
+        darkBorder = Color(0xFF0369A1)
+    ),
+    NPS(
+        id = "nps",
+        shortTitle = "NPS",
+        fullTitle = "NPS Calculator",
+        subtitle = "100% vs 60% withdrawal",
+        badge = "RETIRE",
+        icon = Icons.Rounded.AccountBalanceWallet,
+        lightPrimary = Color(0xFFA21CAF),
+        lightBg = Color(0xFFFDF4FF),
+        lightCardTint = Color(0xFFFAE8FF),
+        lightBorder = Color(0xFFF0ABFC),
+        lightOnBadge = Color(0xFF701A75),
+        darkPrimary = Color(0xFFE879F9),
+        darkBg = Color(0xFF2B0A30),
+        darkCardTint = Color(0xFF3E0F46),
+        darkBorder = Color(0xFF86198F)
     );
 
     fun primary(isDark: Boolean): Color = if (isDark) darkPrimary else lightPrimary

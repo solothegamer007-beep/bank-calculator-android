@@ -107,7 +107,7 @@ fun HomeScreen(
                         )
                         Spacer(Modifier.height(2.dp))
                         Text(
-                            text = "8 Smart Finance Calculators • Offline",
+                            text = "12 Smart Finance Calculators • Offline",
                             style = MaterialTheme.typography.bodyMedium.copy(
                                 fontSize = 12.5.sp,
                                 fontWeight = FontWeight.Medium
@@ -153,7 +153,7 @@ fun HomeScreen(
                 shape = RoundedCornerShape(8.dp)
             ) {
                 Text(
-                    text = "8 Boxes",
+                    text = "12 Boxes",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
@@ -163,7 +163,7 @@ fun HomeScreen(
 
         Spacer(Modifier.height(12.dp))
 
-        // 2-Column Grid of 8 distinct colorful boxes
+        // 2-Column Grid of 12 distinct colorful boxes
         allCalculators.chunked(2).forEachIndexed { rowIndex, pair ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -209,6 +209,14 @@ fun HomeScreen(
                     RatePill("PPF", "7.1%", CalculatorType.PPF, isDark, Modifier.weight(1f))
                     RatePill("SSY", "8.2%", CalculatorType.SSY, isDark, Modifier.weight(1f))
                     RatePill("SCSS", "8.2%", CalculatorType.SCSS, isDark, Modifier.weight(1f))
+                }
+                Spacer(Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    RatePill("MIS", "7.4%", CalculatorType.MIS, isDark, Modifier.weight(1f))
+                    RatePill("KVP", "7.5% • 115M", CalculatorType.KVP, isDark, Modifier.weight(1f))
                 }
             }
         }

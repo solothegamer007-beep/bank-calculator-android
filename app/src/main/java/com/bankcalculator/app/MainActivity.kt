@@ -24,10 +24,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import com.bankcalculator.app.ui.screens.ApyCalculatorScreen
 import com.bankcalculator.app.ui.screens.EmiCalculatorScreen
 import com.bankcalculator.app.ui.screens.FdCalculatorScreen
 import com.bankcalculator.app.ui.screens.HomeScreen
 import com.bankcalculator.app.ui.screens.IrrCalculatorScreen
+import com.bankcalculator.app.ui.screens.KvpCalculatorScreen
+import com.bankcalculator.app.ui.screens.MisCalculatorScreen
+import com.bankcalculator.app.ui.screens.NpsCalculatorScreen
 import com.bankcalculator.app.ui.screens.PpfCalculatorScreen
 import com.bankcalculator.app.ui.screens.ScssCalculatorScreen
 import com.bankcalculator.app.ui.screens.SipCalculatorScreen
@@ -96,6 +100,10 @@ class MainActivity : ComponentActivity() {
                             CalculatorType.EMI -> EmiCalculatorScreen(isDark) { activeCalculatorId = null }
                             CalculatorType.IRR -> IrrCalculatorScreen(isDark) { activeCalculatorId = null }
                             CalculatorType.SCSS -> ScssCalculatorScreen(isDark) { activeCalculatorId = null }
+                            CalculatorType.MIS -> MisCalculatorScreen(isDark) { activeCalculatorId = null }
+                            CalculatorType.KVP -> KvpCalculatorScreen(isDark) { activeCalculatorId = null }
+                            CalculatorType.APY -> ApyCalculatorScreen(isDark) { activeCalculatorId = null }
+                            CalculatorType.NPS -> NpsCalculatorScreen(isDark) { activeCalculatorId = null }
                         }
                     }
                 }

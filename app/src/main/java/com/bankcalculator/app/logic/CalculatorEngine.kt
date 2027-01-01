@@ -168,6 +168,106 @@ data class ScssResult(
 )
 
 // ─────────────────────────────────────────────────────────────────────────────
+// 9. MIS CALCULATOR (Monthly Income Scheme — Days, Months, Years, Monthly payout)
+// ─────────────────────────────────────────────────────────────────────────────
+enum class MisTenureUnit(val label: String) {
+    DAYS("Days"),
+    MONTHS("Months"),
+    YEARS("Years")
+}
+
+data class MisResult(
+    val principal: Double,
+    val annualRate: Double,
+    val tenureYears: Double,
+    val tenureSummary: String,
+    val totalMonthsPayout: Double,
+    val monthlyIncome: Double,
+    val yearlyIncome: Double,
+    val totalInterest: Double,
+    val totalAmountReceived: Double,
+    val exceedsSingleLimit: Boolean,
+    val exceedsJointLimit: Boolean
+)
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 10. KVP CALCULATOR (Kisan Vikas Patra — 7.5% p.a. for 115 months)
+// ─────────────────────────────────────────────────────────────────────────────
+data class KvpResult(
+    val principal: Double,
+    val annualRate: Double,
+    val tenureMonths: Int,
+    val tenureText: String,
+    val maturityAmount: Double,
+    val totalInterest: Double,
+    val multiple: Double,
+    val schedule: List<YearlyRow>
+)
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 11. APY CALCULATOR (Atal Pension Yojana — Official PFRDA Chart, Age 18–40)
+// ─────────────────────────────────────────────────────────────────────────────
+enum class ApyFrequency(val label: String, val multiplier: Int) {
+    MONTHLY("Monthly", 1),
+    QUARTERLY("Quarterly", 3),
+    HALF_YEARLY("Half-Yearly", 6)
+}
+
+data class ApyChartRow(
+    val joiningAge: Int,
+    val contributionYears: Int,
+    val pension1000: Int,
+    val pension2000: Int,
+    val pension3000: Int,
+    val pension4000: Int,
+    val pension5000: Int
+) {
+    fun monthlyFor(pensionSlab: Int): Int = when (pensionSlab) {
+        1000 -> pension1000
+        2000 -> pension2000
+        3000 -> pension3000
+        4000 -> pension4000
+        else -> pension5000
+    }
+}
+
+data class ApyResult(
+    val joiningAge: Int,
+    val contributionYears: Int,
+    val totalMonths: Int,
+    val pensionSlab: Int,
+    val frequency: ApyFrequency,
+    val monthlyContribution: Int,
+    val periodicContribution: Int,
+    val totalContribution: Long,
+    val indicativeCorpus: Long,
+    val pensionPerYear: Int
+)
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 12. NPS CALCULATOR (National Pension System — 100% Annuity vs 60% Withdrawal)
+// ─────────────────────────────────────────────────────────────────────────────
+data class NpsResult(
+    val monthlyInvestment: Double,
+    val currentAge: Int,
+    val retirementAge: Int,
+    val investmentYears: Int,
+    val totalMonths: Int,
+    val roiPercent: Double,
+    val annuityRatePercent: Double,
+    val totalInvested: Double,
+    val estimatedGain: Double,
+    val totalCorpus: Double,
+    // Option 1: Without any withdrawal (100% annuity)
+    val pensionWithoutWithdrawal: Double,
+    // Option 2: After 60% withdrawal (40% annuity)
+    val withdrawal60Percent: Double,
+    val annuity40Percent: Double,
+    val pensionAfter60Withdrawal: Double,
+    val schedule: List<YearlyRow>
+)
+
+// ─────────────────────────────────────────────────────────────────────────────
 // ENGINE
 // ─────────────────────────────────────────────────────────────────────────────
 object CalculatorEngine {
@@ -688,6 +788,248 @@ object CalculatorEngine {
             totalInterest = totalInterest,
             totalAmountReceived = totalAmountReceived,
             exceedsLimit = principal > 3_000_000.0
+        )
+    }
+
+    /**
+     * 9. MIS Calculator (Monthly Income Scheme)
+     * Supports Days, Months, and Years tenure with monthly simple interest payout.
+     */
+    fun calculateMis(
+        principal: Double,
+        annualRatePercent: Double,
+        tenureValue: Double,
+        tenureUnit: MisTenureUnit
+    ): MisResult {
+        val tenureYears = when (tenureUnit) {
+            MisTenureUnit.DAYS -> tenureValue / 365.0
+            MisTenureUnit.MONTHS -> tenureValue / 12.0
+            MisTenureUnit.YEARS -> tenureValue
+        }
+        val yearlyIncome = principal * (annualRatePercent / 100.0)
+        val monthlyIncome = yearlyIncome / 12.0
+        val totalInterest = yearlyIncome * tenureYears
+        val totalMonthsPayout = tenureYears * 12.0
+        val totalAmountReceived = principal + totalInterest
+
+        val cleanNum = if (tenureValue % 1.0 == 0.0) tenureValue.toLong().toString() else "%.1f".format(tenureValue)
+        val unitText = when (tenureUnit) {
+            MisTenureUnit.DAYS -> if (tenureValue == 1.0) "Day" else "Days"
+            MisTenureUnit.MONTHS -> if (tenureValue == 1.0) "Month" else "Months"
+            MisTenureUnit.YEARS -> if (tenureValue == 1.0) "Year" else "Years"
+        }
+
+        return MisResult(
+            principal = principal,
+            annualRate = annualRatePercent,
+            tenureYears = tenureYears,
+            tenureSummary = "$cleanNum $unitText",
+            totalMonthsPayout = totalMonthsPayout,
+            monthlyIncome = monthlyIncome,
+            yearlyIncome = yearlyIncome,
+            totalInterest = totalInterest,
+            totalAmountReceived = totalAmountReceived,
+            exceedsSingleLimit = principal > 900_000.0,
+            exceedsJointLimit = principal > 1_500_000.0
+        )
+    }
+
+    /**
+     * 10. KVP Calculator (Kisan Vikas Patra)
+     * Default: 7.5% p.a. compounded annually for 115 months (9 yrs 7 mos, ~doubles amount).
+     */
+    fun calculateKvp(
+        principal: Double,
+        annualRatePercent: Double = 7.5,
+        tenureMonths: Int = 115
+    ): KvpResult {
+        val rate = annualRatePercent / 100.0
+        val tenureYears = tenureMonths / 12.0
+        val maturityAmount = principal * (1.0 + rate).pow(tenureYears)
+        val totalInterest = maturityAmount - principal
+        val multiple = if (principal > 0) maturityAmount / principal else 0.0
+
+        val fullYears = tenureMonths / 12
+        val remMonths = tenureMonths % 12
+        val tenureText = buildString {
+            if (fullYears > 0) append("$fullYears Yr${if (fullYears == 1) "" else "s"}")
+            if (fullYears > 0 && remMonths > 0) append(" ")
+            if (remMonths > 0) append("$remMonths Mo${if (remMonths == 1) "" else "s"}")
+            if (isEmpty()) append("0 Mos")
+        }
+
+        val schedule = mutableListOf<YearlyRow>()
+        for (y in 1..fullYears) {
+            val bal = principal * (1.0 + rate).pow(y.toDouble())
+            schedule.add(
+                YearlyRow(
+                    label = "Yr $y",
+                    invested = principal,
+                    interest = bal - principal,
+                    balance = bal
+                )
+            )
+        }
+        if (remMonths > 0) {
+            schedule.add(
+                YearlyRow(
+                    label = "${tenureMonths}m",
+                    invested = principal,
+                    interest = totalInterest,
+                    balance = maturityAmount
+                )
+            )
+        }
+
+        return KvpResult(
+            principal = principal,
+            annualRate = annualRatePercent,
+            tenureMonths = tenureMonths,
+            tenureText = tenureText,
+            maturityAmount = maturityAmount,
+            totalInterest = totalInterest,
+            multiple = multiple,
+            schedule = schedule
+        )
+    }
+
+    /**
+     * Official PFRDA APY Indicative Monthly Contribution Chart (Ages 18–40)
+     * Verified against PFRDA brochure & Bank of Baroda official APY chart.
+     */
+    val APY_CHART: List<ApyChartRow> = listOf(
+        ApyChartRow(18, 42, 42, 84, 126, 168, 210),
+        ApyChartRow(19, 41, 46, 92, 138, 183, 228),
+        ApyChartRow(20, 40, 50, 100, 150, 198, 248),
+        ApyChartRow(21, 39, 54, 108, 162, 215, 269),
+        ApyChartRow(22, 38, 59, 117, 177, 234, 292),
+        ApyChartRow(23, 37, 64, 127, 192, 254, 318),
+        ApyChartRow(24, 36, 70, 139, 208, 277, 346),
+        ApyChartRow(25, 35, 76, 151, 226, 301, 376),
+        ApyChartRow(26, 34, 82, 164, 246, 327, 409),
+        ApyChartRow(27, 33, 90, 178, 268, 356, 446),
+        ApyChartRow(28, 32, 97, 194, 292, 388, 485),
+        ApyChartRow(29, 31, 106, 212, 318, 423, 529),
+        ApyChartRow(30, 30, 116, 231, 347, 462, 577),
+        ApyChartRow(31, 29, 126, 252, 379, 504, 630),
+        ApyChartRow(32, 28, 138, 276, 414, 551, 689),
+        ApyChartRow(33, 27, 151, 302, 453, 602, 752),
+        ApyChartRow(34, 26, 165, 330, 495, 659, 824),
+        ApyChartRow(35, 25, 181, 362, 543, 722, 902),
+        ApyChartRow(36, 24, 198, 396, 594, 792, 990),
+        ApyChartRow(37, 23, 218, 436, 654, 870, 1087),
+        ApyChartRow(38, 22, 240, 480, 720, 957, 1196),
+        ApyChartRow(39, 21, 264, 528, 792, 1054, 1318),
+        ApyChartRow(40, 20, 291, 582, 873, 1164, 1454)
+    )
+
+    val APY_INDICATIVE_CORPUS: Map<Int, Long> = mapOf(
+        1000 to 170_000L,
+        2000 to 340_000L,
+        3000 to 510_000L,
+        4000 to 680_000L,
+        5000 to 850_000L
+    )
+
+    /**
+     * 11. APY Calculator (Atal Pension Yojana)
+     * Exact lookup against official PFRDA table for ages 18–40 & pension ₹1,000–₹5,000.
+     */
+    fun calculateApy(
+        joiningAge: Int,
+        pensionSlab: Int,
+        frequency: ApyFrequency = ApyFrequency.MONTHLY
+    ): ApyResult {
+        val safeAge = joiningAge.coerceIn(18, 40)
+        val safeSlab = if (pensionSlab in listOf(1000, 2000, 3000, 4000, 5000)) pensionSlab else 5000
+        val row = APY_CHART.first { it.joiningAge == safeAge }
+        val monthlyContribution = row.monthlyFor(safeSlab)
+        val periodicContribution = monthlyContribution * frequency.multiplier
+        val totalMonths = row.contributionYears * 12
+        val totalContribution = monthlyContribution.toLong() * totalMonths.toLong()
+        val indicativeCorpus = APY_INDICATIVE_CORPUS[safeSlab] ?: 850_000L
+
+        return ApyResult(
+            joiningAge = safeAge,
+            contributionYears = row.contributionYears,
+            totalMonths = totalMonths,
+            pensionSlab = safeSlab,
+            frequency = frequency,
+            monthlyContribution = monthlyContribution,
+            periodicContribution = periodicContribution,
+            totalContribution = totalContribution,
+            indicativeCorpus = indicativeCorpus,
+            pensionPerYear = safeSlab * 12
+        )
+    }
+
+    /**
+     * 12. NPS Calculator (National Pension System)
+     * Calculates corpus from monthly contributions + average ROI, then computes:
+     *   1. Monthly pension WITHOUT any withdrawal (100% annuity)
+     *   2. 60% lump-sum withdrawal value + monthly pension from remaining 40% annuity
+     */
+    fun calculateNps(
+        monthlyInvestment: Double,
+        currentAge: Int,
+        retirementAge: Int = 60,
+        roiPercent: Double = 10.0,
+        annuityRatePercent: Double = 6.0
+    ): NpsResult {
+        val investmentYears = (retirementAge - currentAge).coerceAtLeast(1)
+        val totalMonths = investmentYears * 12
+        val monthlyRate = roiPercent / 12.0 / 100.0
+        val schedule = mutableListOf<YearlyRow>()
+
+        var balance = 0.0
+        var invested = 0.0
+        for (year in 1..investmentYears) {
+            for (month in 1..12) {
+                balance = (balance + monthlyInvestment) * (1.0 + monthlyRate)
+                invested += monthlyInvestment
+            }
+            schedule.add(
+                YearlyRow(
+                    label = "Age ${currentAge + year}",
+                    invested = invested,
+                    interest = balance - invested,
+                    balance = balance
+                )
+            )
+        }
+
+        val totalCorpus = if (monthlyRate == 0.0) {
+            monthlyInvestment * totalMonths
+        } else {
+            monthlyInvestment * (((1.0 + monthlyRate).pow(totalMonths) - 1.0) / monthlyRate) * (1.0 + monthlyRate)
+        }
+        val totalInvested = monthlyInvestment * totalMonths
+        val estimatedGain = totalCorpus - totalInvested
+
+        // Option 1: Without withdrawal of any corpus (100% annuity)
+        val pensionWithoutWithdrawal = (totalCorpus * (annuityRatePercent / 100.0)) / 12.0
+
+        // Option 2: After 60% lump-sum withdrawal (40% annuity)
+        val withdrawal60 = totalCorpus * 0.60
+        val annuity40 = totalCorpus * 0.40
+        val pensionAfter60 = (annuity40 * (annuityRatePercent / 100.0)) / 12.0
+
+        return NpsResult(
+            monthlyInvestment = monthlyInvestment,
+            currentAge = currentAge,
+            retirementAge = retirementAge,
+            investmentYears = investmentYears,
+            totalMonths = totalMonths,
+            roiPercent = roiPercent,
+            annuityRatePercent = annuityRatePercent,
+            totalInvested = totalInvested,
+            estimatedGain = estimatedGain,
+            totalCorpus = totalCorpus,
+            pensionWithoutWithdrawal = pensionWithoutWithdrawal,
+            withdrawal60Percent = withdrawal60,
+            annuity40Percent = annuity40,
+            pensionAfter60Withdrawal = pensionAfter60,
+            schedule = schedule
         )
     }
 }

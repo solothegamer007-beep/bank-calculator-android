@@ -141,4 +141,68 @@ class CalculatorEngineTest {
         assertEquals(20, result.totalQuarters)
         assertEquals(false, result.exceedsLimit)
     }
+
+    @Test
+    fun mis_daysMonthsYearsMonthlyPayout() {
+        val misYears = CalculatorEngine.calculateMis(900_000.0, 7.4, 5.0, MisTenureUnit.YEARS)
+        // 9,00,000 * 7.4% / 12 = ₹5,550/month
+        assertEquals(5_550.0, misYears.monthlyIncome, 0.01)
+        assertEquals(66_600.0, misYears.yearlyIncome, 0.01)
+        assertEquals(333_000.0, misYears.totalInterest, 0.01)
+        assertEquals(false, misYears.exceedsSingleLimit)
+
+        val misMonths = CalculatorEngine.calculateMis(600_000.0, 7.2, 18.0, MisTenureUnit.MONTHS)
+        assertEquals(3_600.0, misMonths.monthlyIncome, 0.01)
+        assertEquals(64_800.0, misMonths.totalInterest, 0.01)
+
+        val misDays = CalculatorEngine.calculateMis(365_000.0, 7.0, 100.0, MisTenureUnit.DAYS)
+        assertEquals(365_000.0 * 0.07 * 100.0 / 365.0, misDays.totalInterest, 0.01)
+    }
+
+    @Test
+    fun kvp_default75Percent115Months() {
+        val result = CalculatorEngine.calculateKvp(100_000.0, 7.5, 115)
+        // 100000 * (1.075)^(115/12) = 199,985.17 (doubles at 115 mos)
+        assertEquals(199_985.17, result.maturityAmount, 0.5)
+        assertEquals("9 Yrs 7 Mos", result.tenureText)
+        assertEquals(10, result.schedule.size) // Yr 1..9 + 115m
+    }
+
+    @Test
+    fun apy_officialPfrdaValues() {
+        assertEquals(23, CalculatorEngine.APY_CHART.size)
+        val a18 = CalculatorEngine.calculateApy(18, 1000, ApyFrequency.MONTHLY)
+        assertEquals(42, a18.monthlyContribution)
+        assertEquals(42, a18.contributionYears)
+        assertEquals(170_000L, a18.indicativeCorpus)
+
+        val a30 = CalculatorEngine.calculateApy(30, 5000, ApyFrequency.MONTHLY)
+        assertEquals(577, a30.monthlyContribution)
+        assertEquals(30, a30.contributionYears)
+        assertEquals(577L * 360L, a30.totalContribution)
+        assertEquals(850_000L, a30.indicativeCorpus)
+
+        val a40 = CalculatorEngine.calculateApy(40, 5000, ApyFrequency.QUARTERLY)
+        assertEquals(1454, a40.monthlyContribution)
+        assertEquals(1454 * 3, a40.periodicContribution)
+        assertEquals(20, a40.contributionYears)
+    }
+
+    @Test
+    fun nps_bothWithdrawalScenarios() {
+        val result = CalculatorEngine.calculateNps(
+            monthlyInvestment = 5000.0,
+            currentAge = 30,
+            retirementAge = 60,
+            roiPercent = 10.0,
+            annuityRatePercent = 6.0
+        )
+        assertEquals(30, result.investmentYears)
+        assertEquals(1_800_000.0, result.totalInvested, 0.01)
+        assertTrue(result.totalCorpus > 11_000_000.0)
+        // Option 2 is 40% of Option 1 pension
+        assertEquals(result.pensionWithoutWithdrawal * 0.40, result.pensionAfter60Withdrawal, 0.01)
+        assertEquals(result.totalCorpus * 0.60, result.withdrawal60Percent, 0.01)
+        assertEquals(result.totalCorpus * 0.40, result.annuity40Percent, 0.01)
+    }
 }
