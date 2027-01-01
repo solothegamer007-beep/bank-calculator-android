@@ -1,0 +1,37 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Outer calculator body -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M34,26 L74,26 C77.31,26 80,28.69 80,32 L80,76 C80,79.31 77.31,82 74,82 L34,82 C30.69,82 28,79.31 28,76 L28,32 C28,28.69 30.69,26 34,26 Z" />
+    <!-- Top display bar -->
+    <path
+        android:fillColor="#1E3A8A"
+        android:pathData="M36,34 L72,34 C73.1,34 74,34.9 74,36 L74,47 C74,48.1 73.1,49 72,49 L36,49 C34.9,49 34,48.1 34,47 L34,36 C34,34.9 34.9,34 36,34 Z" />
+    <!-- Stylized rupee/plus hint inside display -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M62,38 L70,38 L70,40 L62,40 Z M62,42 L70,42 L70,44 L62,44 Z" />
+    <!-- Colored button boxes representing multi-box colorful UI -->
+    <path
+        android:fillColor="#059669"
+        android:pathData="M36,55 L45,55 C46.1,55 47,55.9 47,57 L47,63 C47,64.1 46.1,65 45,65 L36,65 C34.9,65 34,64.1 34,63 L34,57 C34,55.9 34.9,55 36,55 Z" />
+    <path
+        android:fillColor="#2563EB"
+        android:pathData="M50,55 L58,55 C59.1,55 60,55.9 60,57 L60,63 C60,64.1 59.1,65 58,65 L50,65 C48.9,65 48,64.1 48,63 L48,57 C48,55.9 48.9,55 50,55 Z" />
+    <path
+        android:fillColor="#7C3AED"
+        android:pathData="M63,55 L72,55 C73.1,55 74,55.9 74,57 L74,63 C74,64.1 73.1,65 72,65 L63,65 C61.9,65 61,64.1 61,63 L61,57 C61,55.9 61.9,55 63,55 Z" />
+    <path
+        android:fillColor="#D97706"
+        android:pathData="M36,68 L45,68 C46.1,68 47,68.9 47,70 L47,74 C47,75.1 46.1,76 45,76 L36,76 C34.9,76 34,75.1 34,74 L34,70 C34,68.9 34.9,68 36,68 Z" />
+    <path
+        android:fillColor="#DB2777"
+        android:pathData="M50,68 L58,68 C59.1,68 60,68.9 60,70 L60,74 C60,75.1 59.1,76 58,76 L50,76 C48.9,76 48,75.1 48,74 L48,70 C48,68.9 48.9,68 50,68 Z" />
+    <path
+        android:fillColor="#EA580C"
+        android:pathData="M63,68 L72,68 C73.1,68 74,68.9 74,70 L74,74 C74,75.1 73.1,76 72,76 L63,76 C61.9,76 61,75.1 61,74 L61,70 C61,68.9 61.9,68 63,68 Z" />
+</vector>
