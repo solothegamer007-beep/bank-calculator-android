@@ -224,7 +224,7 @@ fun HomeScreen(
         Spacer(Modifier.height(12.dp))
 
         Text(
-            text = "All calculations run locally on your device • Android 12+",
+            text = "All calculations run locally on your device • Android 11+",
             style = MaterialTheme.typography.bodyMedium.copy(fontSize = 11.5.sp),
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
             modifier = Modifier.align(Alignment.CenterHorizontally)

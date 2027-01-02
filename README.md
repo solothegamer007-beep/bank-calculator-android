@@ -1,17 +1,17 @@
-# Bank calculator (Android 12+)
+# Bank calculator (Android 11+)
 
-A clean, offline, multi-box Android banking & investment calculator built with Kotlin and Jetpack Compose (Material 3) for Android 12+ (`minSdk 31`, `targetSdk 35`, built for `arm64-v8a` devices including **realme GT 6T**).
+A clean, offline, multi-box Android banking & investment calculator built with Kotlin and Jetpack Compose (Material 3) for Android 11+ (`minSdk 30`, `targetSdk 35`, built for `arm64-v8a` devices including **realme GT 6T**).
 
 ## Download APK
 Download the latest signed release APK directly:
 
-**[Download Bank-calculator.apk (v1.1.0 — 2.0 MB)](https://raw.githubusercontent.com/solothegamer007-beep/bank-calculator-android/main/releases/Bank-calculator.apk)**
+**[Download Bank-calculator.apk (v1.1.1 — 2.0 MB)](https://raw.githubusercontent.com/solothegamer007-beep/bank-calculator-android/main/releases/Bank-calculator.apk)**
 
-- **Package**: `com.bankcalculator.app` (`versionCode 2`, `versionName 1.1.0`)
-- **Min Android**: Android 12 (API 31)
+- **Package**: `com.bankcalculator.app` (`versionCode 3`, `versionName 1.1.1`)
+- **Min Android**: Android 11 (API 30)
 - **Target Android**: Android 15 (API 35)
 - **Permissions**: None (100% offline)
-- **SHA-256**: `56bcf6b87f7eeb024d2f5af9785a9a6acfdca48ab85ebf0a6303dcf8d7500613`
+- **SHA-256**: `1d2435bc2f55085a79c23fce39a53751f4c94003e32c1d6988fe37704647fa4b`
 
 ## Features (12 Distinct Color-Coded Boxes)
 1. **SIP Calculator** (Emerald Green) — Monthly investment wealth growth with year-by-year schedule
